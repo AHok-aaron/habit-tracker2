@@ -28,8 +28,9 @@ rw('android/variables.gradle',lambda s:s.replace('targetSdkVersion = 35','target
 
 # version number goes up every build so the APK installs as an update
 def ver(s):
-    s=re.sub(r'versionCode \d+','versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()',s)
-    return re.sub(r'versionName "[^"]*"','versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "1")',s)
+    n=os.environ.get('GITHUB_RUN_NUMBER','1')
+    s=re.sub(r'versionCode \d+','versionCode '+n,s)
+    return re.sub(r'versionName "[^"]*"','versionName "1.0.'+n+'"',s)
 rw('android/app/build.gradle',ver)
 
 # launcher icon
@@ -236,4 +237,4 @@ public class MainActivity extends BridgeActivity {
     }
 }
 ''')
-print('patched')
+print('patched OK, build number',os.environ.get('GITHUB_RUN_NUMBER','1'))
